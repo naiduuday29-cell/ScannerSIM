@@ -24,7 +24,7 @@ type SidebarTab = 'hardware' | 'environment';
 export const Sidebar: React.FC = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<SidebarTab>('hardware');
-  const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const { user, isSimSetupLocked, isAuthenticated } = useAuth();
@@ -174,11 +174,11 @@ export const Sidebar: React.FC = () => {
                     </div>
 
                     <button
-                      onClick={() => setIsPricingModalOpen(true)}
+                      onClick={() => setIsProfileModalOpen(true)}
                       className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-950/50 transition-all cursor-pointer active:scale-95"
                     >
                       <Sparkles className="w-4 h-4" />
-                      <span>Unlock Sim Setup — View Plans</span>
+                      <span>Unlock Sim Setup — Activate License</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </>
@@ -199,11 +199,10 @@ export const Sidebar: React.FC = () => {
         </div>
       </aside>
 
-      {/* Pricing Modal opened from locked card */}
+      {/* Account & License Modal opened from locked card */}
       <UserProfileModal
-        isOpen={isPricingModalOpen}
-        onClose={() => setIsPricingModalOpen(false)}
-        defaultTab="pricing"
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
       />
 
       {/* Auth Modal opened from locked card when not logged in */}

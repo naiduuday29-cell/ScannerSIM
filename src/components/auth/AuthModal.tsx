@@ -20,14 +20,12 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialMode?: 'login' | 'register';
-  onOpenPricing?: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
-  initialMode = 'login',
-  onOpenPricing
+  initialMode = 'login'
 }) => {
   const {
     login,
@@ -619,22 +617,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 </div>
               </form>
-            )}
-
-            {/* Pricing Link */}
-            {onOpenPricing && mode !== 'verify' && (
-              <div className="pt-2 border-t border-slate-800 text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenPricing();
-                  }}
-                  className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  View Subscription Plans & Pricing ($30/mo, $120/6mo, $199/yr) →
-                </button>
-              </div>
             )}
 
           </div>

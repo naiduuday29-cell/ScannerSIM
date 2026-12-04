@@ -5,7 +5,6 @@ import {
   Upload,
   FileText,
   User,
-  Sparkles,
   Lock,
   Zap,
   Crown,
@@ -66,7 +65,6 @@ export const Header: React.FC = () => {
 
   const [isCadModalOpen, setIsCadModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [profileModalTab, setProfileModalTab] = useState<'profile' | 'pricing'>('profile');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -126,8 +124,7 @@ export const Header: React.FC = () => {
     exportConfiguration();
   };
 
-  const openUserProfile = (tab: 'profile' | 'pricing' = 'profile') => {
-    setProfileModalTab(tab);
+  const openUserProfile = () => {
     setIsProfileModalOpen(true);
   };
 
@@ -277,14 +274,14 @@ export const Header: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Menu Options (Image 3: Account, Pricing, Sign Out) */}
+                  {/* Menu Options (Account, Scanner Library, Sign Out) */}
                   <div className="py-1.5 space-y-0.5">
                     
                     {/* 1. Account Option */}
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
-                        openUserProfile('profile');
+                        openUserProfile();
                       }}
                       className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
@@ -309,18 +306,6 @@ export const Header: React.FC = () => {
                           {scannerLibrary.length}
                         </span>
                       )}
-                    </button>
-
-                    {/* 3. Pricing Option */}
-                    <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        openUserProfile('pricing');
-                      }}
-                      className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      <span>Pricing</span>
                     </button>
                   </div>
 
@@ -368,11 +353,10 @@ export const Header: React.FC = () => {
         units={units}
       />
 
-      {/* User Details & Pricing Portal Modal */}
+      {/* User Details & Licensing Portal Modal */}
       <UserProfileModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
-        defaultTab={profileModalTab}
         onOpenAuthModal={() => openAuth('login')}
       />
 
@@ -381,7 +365,6 @@ export const Header: React.FC = () => {
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         initialMode={authModalMode}
-        onOpenPricing={() => openUserProfile('pricing')}
       />
 
       {/* Scanner FOV Library & Presets Modal */}
