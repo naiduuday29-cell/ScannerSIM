@@ -68,3 +68,12 @@
 .animate-radar {
   animation: radar-sweep 4s linear infinite;
 }
+
+/* View-only mode for sidebar inputs/sliders/selects while keeping card accordions clickable */
+.sidebar-readonly input,
+.sidebar-readonly select,
+.sidebar-readonly textarea {
+  pointer-events: none;
+  opacity: 0.75;
+  cursor: not-allowed;
+}

@@ -15,7 +15,23 @@ import { Tooltip } from '../common/Tooltip';
 import { NumberSliderInput } from '../common/NumberSliderInput';
 
 export const EnvironmentSettingsCard: React.FC = () => {
-  const { units, updateUnits, viewSettings, updateViewSettings } = useSimulator();
+  const {
+    canEdit,
+    units,
+    updateUnits: rawUpdateUnits,
+    viewSettings,
+    updateViewSettings: rawUpdateViewSettings
+  } = useSimulator();
+
+  const updateUnits = (updates: Parameters<typeof rawUpdateUnits>[0]) => {
+    if (!canEdit) return;
+    rawUpdateUnits(updates);
+  };
+
+  const updateViewSettings = (updates: Parameters<typeof rawUpdateViewSettings>[0]) => {
+    if (!canEdit) return;
+    rawUpdateViewSettings(updates);
+  };
 
   const dimensionUnits: { id: DimensionUnit; label: string; desc: string }[] = [
     { id: 'm', label: 'Meters (m)', desc: 'Standard SI metric unit' },

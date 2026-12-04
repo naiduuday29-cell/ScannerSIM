@@ -218,9 +218,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </h3>
                 <p className="text-[11px] text-cyan-400 font-mono">
                   {mode === 'verify'
-                    ? '15-Day Free Trial Activation'
+                    ? 'Email Verification'
                     : mode === 'register'
-                    ? '15 Days Full Access Included'
+                    ? 'Use @keyence.* Email for Full Edit Access'
                     : mode === 'forgot_password'
                     ? 'Recover Access to Your Account'
                     : 'Access Your Scanner Deployments'}

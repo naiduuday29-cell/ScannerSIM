@@ -18,6 +18,11 @@ import {
 
 export type SubscriptionPlan = 'trial' | 'monthly' | 'half_yearly' | 'yearly';
 
+export const isKeyenceEmail = (email?: string | null): boolean => {
+  if (!email) return false;
+  return /^[^@\s]+@keyence\.[a-z0-9.-]+$/i.test(email.trim());
+};
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -37,6 +42,7 @@ export interface UserProfile {
 interface AuthContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  hasEditAccess: boolean;
   isSimSetupLocked: boolean;
   trialDaysRemaining: number;
   licenseDaysRemaining: number;
@@ -224,16 +230,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user]);
 
-  // 1. Calculate days remaining in 15-day evaluation trial
-  const calculateTrialDaysRemaining = (usr: UserProfile | null): number => {
-    if (!usr || usr.plan !== 'trial') return 0;
-    const regDate = new Date(usr.registeredAt).getTime();
-    const now = Date.now();
-    const elapsedDays = Math.floor((now - regDate) / (1000 * 60 * 60 * 24));
-    return Math.max(0, usr.trialDaysTotal - elapsedDays);
-  };
-
-  // 2. Calculate days remaining on assigned License Key
+  // Calculate days remaining on assigned License Key
   const calculateLicenseDaysRemaining = (usr: UserProfile | null): number => {
     if (!usr || usr.plan === 'trial') return 0;
     if (!usr.licenseExpiresAt) return 0;
@@ -244,17 +241,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return Math.ceil(remainingMs / (1000 * 60 * 60 * 24));
   };
 
-  const trialDaysRemaining = calculateTrialDaysRemaining(user);
+  const trialDaysRemaining = 0;
   const licenseDaysRemaining = calculateLicenseDaysRemaining(user);
 
-  // Sim setup Tab is locked when:
-  // - User is not signed in (user === null)
-  // - on trial AND trial days <= 0
-  // - OR on license AND license duration has expired!
-  const isSimSetupLocked = user === null || (
-    (user.plan === 'trial' && trialDaysRemaining <= 0) ||
-    (user.plan !== 'trial' && licenseDaysRemaining <= 0)
-  );
+  // Edit access is granted only to verified users with a @keyence.* email address.
+  // Everyone else can open the app, import files, and view setups in read-only mode.
+  const hasEditAccess = Boolean(user && user.isEmailVerified && isKeyenceEmail(user.email));
+  const isSimSetupLocked = !hasEditAccess;
 
   // Sign In
   const login = async (
@@ -606,6 +599,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         user,
         isAuthenticated: user !== null,
+        hasEditAccess,
         isSimSetupLocked,
         trialDaysRemaining,
         licenseDaysRemaining,

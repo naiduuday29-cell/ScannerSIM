@@ -18,9 +18,13 @@ import {
 } from '../types';
 import { INITIAL_SCANNERS, PRESET_TUNNELS } from '../utils/presets';
 import { getCartonBarcodeTargets, getTyreBarcodeTargets, getScannerMatrix, testBarcodeScannerIntersection } from '../utils/math3d';
+import { useAuth } from './AuthContext';
 import * as THREE from 'three';
 
 interface SimulatorContextType {
+  // Permissions
+  canEdit: boolean;
+
   // Unit System
   units: UnitConfig;
   updateUnits: (updates: Partial<UnitConfig>) => void;
@@ -178,6 +182,9 @@ const DEFAULT_VIEW_SETTINGS: ViewSettings = {
 };
 
 export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { hasEditAccess } = useAuth();
+  const canEdit = hasEditAccess;
+
   const [units, setUnits] = useState<UnitConfig>(DEFAULT_UNITS);
   const [partType, setPartTypeState] = useState<PartType>('carton');
   const [conveyor, setConveyor] = useState<ConveyorConfig>(DEFAULT_CONVEYOR);
@@ -235,6 +242,7 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
   } | null>(null);
 
   const setPartType = useCallback((type: PartType) => {
+    if (!canEdit) return;
     setPartTypeState(type);
     setTrajectorySamples([]);
     setTelemetry(prev => ({
@@ -243,11 +251,12 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       activeHits: [],
       currentPassResult: 'PENDING'
     }));
-  }, []);
+  }, [canEdit]);
 
   const updateUnits = useCallback((updates: Partial<UnitConfig>) => {
+    if (!canEdit) return;
     setUnits(prev => ({ ...prev, ...updates }));
-  }, []);
+  }, [canEdit]);
 
   const getActiveDimensions = useCallback((): CartonDimensions => {
     if (carton.activeTarget === 'small') return carton.smallCarton;
@@ -262,10 +271,12 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
   }, [tyre]);
 
   const updateConveyor = useCallback((updates: Partial<ConveyorConfig>) => {
+    if (!canEdit) return;
     setConveyor(prev => ({ ...prev, ...updates }));
-  }, []);
+  }, [canEdit]);
 
   const updateCarton = useCallback((updates: Partial<CartonConfig>) => {
+    if (!canEdit) return;
     setCarton(prev => ({ ...prev, ...updates }));
     setTelemetry(prev => ({
       ...prev,
@@ -274,9 +285,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       currentPassResult: 'PENDING'
     }));
     setTrajectorySamples([]);
-  }, []);
+  }, [canEdit]);
 
   const updateTyre = useCallback((updates: Partial<TyreConfig>) => {
+    if (!canEdit) return;
     setTyre(prev => ({ ...prev, ...updates }));
     setTelemetry(prev => ({
       ...prev,
@@ -285,9 +297,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       currentPassResult: 'PENDING'
     }));
     setTrajectorySamples([]);
-  }, []);
+  }, [canEdit]);
 
   const toggleBarcodeFace = useCallback((face: BarcodeFace) => {
+    if (!canEdit) return;
     setCarton(prev => {
       const exists = prev.barcodeFaces.includes(face);
       const nextFaces = exists
@@ -302,9 +315,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       activeHits: [],
       currentPassResult: 'PENDING'
     }));
-  }, []);
+  }, [canEdit]);
 
   const setAllBarcodeFaces = useCallback((faces: BarcodeFace[]) => {
+    if (!canEdit) return;
     setCarton(prev => ({ ...prev, barcodeFaces: faces }));
     setTrajectorySamples([]);
     setTelemetry(prev => ({
@@ -313,9 +327,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       activeHits: [],
       currentPassResult: 'PENDING'
     }));
-  }, []);
+  }, [canEdit]);
 
   const addScanner = useCallback((scanner?: Partial<Scanner>) => {
+    if (!canEdit) return;
     const newId = `scanner-${Date.now()}`;
     const colors = ['#00f0ff', '#10b981', '#f59e0b', '#ec4899', '#a855f7', '#3b82f6'];
     const newScanner: Scanner = {
@@ -339,9 +354,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
 
     setScanners(prev => [...prev, newScanner]);
     setSelectedScannerId(newId);
-  }, [scanners]);
+  }, [scanners, canEdit]);
 
   const updateScanner = useCallback((id: string, updates: Partial<Scanner>) => {
+    if (!canEdit) return;
     setScanners(prev => prev.map(s => {
       if (s.id !== id) return s;
       // If scanner is locked, only allow unlocking (updates with isLocked defined)
@@ -388,9 +404,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
           : s.mirror
       };
     }));
-  }, []);
+  }, [canEdit]);
 
   const removeScanner = useCallback((id: string) => {
+    if (!canEdit) return;
     setScanners(prev => {
       const target = prev.find(s => s.id === id);
       if (target?.isLocked) {
@@ -400,9 +417,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       return prev.filter(s => s.id !== id);
     });
     setSelectedScannerId(prev => (prev === id ? null : prev));
-  }, []);
+  }, [canEdit]);
 
   const moveScanner = useCallback((id: string, direction: 'up' | 'down') => {
+    if (!canEdit) return;
     setScanners(prev => {
       const idx = prev.findIndex(s => s.id === id);
       if (idx === -1) return prev;
@@ -413,9 +431,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       copy.splice(targetIdx, 0, item);
       return copy;
     });
-  }, []);
+  }, [canEdit]);
 
   const reorderScanners = useCallback((fromIndex: number, toIndex: number) => {
+    if (!canEdit) return;
     setScanners(prev => {
       if (fromIndex < 0 || fromIndex >= prev.length || toIndex < 0 || toIndex >= prev.length) return prev;
       const copy = [...prev];
@@ -423,9 +442,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       copy.splice(toIndex, 0, moved);
       return copy;
     });
-  }, []);
+  }, [canEdit]);
 
   const duplicateScanner = useCallback((id: string) => {
+    if (!canEdit) return;
     const existing = scanners.find(s => s.id === id);
     if (!existing) return;
     const duplicated: Scanner = {
@@ -440,7 +460,7 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
     };
     setScanners(prev => [...prev, duplicated]);
     setSelectedScannerId(duplicated.id);
-  }, [scanners]);
+  }, [scanners, canEdit]);
 
   // Scanner Library Actions
   const addScannerPreset = useCallback((presetData: Omit<ScannerLibraryPreset, 'id' | 'createdAt'>): ScannerLibraryPreset => {
@@ -449,19 +469,23 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       id: `preset-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       createdAt: Date.now()
     };
+    if (!canEdit) return newPreset;
     setScannerLibrary(prev => [newPreset, ...prev]);
     return newPreset;
-  }, []);
+  }, [canEdit]);
 
   const updateScannerPreset = useCallback((id: string, updates: Partial<ScannerLibraryPreset>) => {
+    if (!canEdit) return;
     setScannerLibrary(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
-  }, []);
+  }, [canEdit]);
 
   const deleteScannerPreset = useCallback((id: string) => {
+    if (!canEdit) return;
     setScannerLibrary(prev => prev.filter(p => p.id !== id));
-  }, []);
+  }, [canEdit]);
 
   const applyScannerPreset = useCallback((scannerId: string, presetId: string) => {
+    if (!canEdit) return;
     const preset = scannerLibrary.find(p => p.id === presetId);
     if (!preset) return;
 
@@ -488,9 +512,10 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
         }
       };
     }));
-  }, [scannerLibrary]);
+  }, [scannerLibrary, canEdit]);
 
   const loadPreset = useCallback((presetName: string) => {
+    if (!canEdit) return;
     const preset = PRESET_TUNNELS.find(p => p.name === presetName);
     if (preset) {
       setScanners(preset.scanners);
@@ -507,7 +532,7 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
         currentPassResult: 'PENDING'
       }));
     }
-  }, []);
+  }, [canEdit]);
 
   const setMotionPlaying = useCallback((playing: boolean) => {
     setMotion(prev => ({ ...prev, isPlaying: playing }));
@@ -895,6 +920,7 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
   return (
     <SimulatorContext.Provider
       value={{
+        canEdit,
         units,
         updateUnits,
         partType,

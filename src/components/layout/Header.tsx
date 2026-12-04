@@ -6,8 +6,7 @@ import {
   FileText,
   User,
   Lock,
-  Zap,
-  Crown,
+  ShieldCheck,
   LogIn,
   LogOut,
   ChevronDown,
@@ -54,9 +53,7 @@ export const Header: React.FC = () => {
   const {
     user,
     isAuthenticated,
-    isSimSetupLocked,
-    trialDaysRemaining,
-    licenseDaysRemaining,
+    hasEditAccess,
     logout
   } = useAuth();
 
@@ -85,11 +82,6 @@ export const Header: React.FC = () => {
   }, [isUserMenuOpen]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isAuthenticated) {
-      openAuth('login');
-      e.target.value = '';
-      return;
-    }
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -109,18 +101,10 @@ export const Header: React.FC = () => {
   };
 
   const handleImportClick = () => {
-    if (!isAuthenticated) {
-      openAuth('login');
-      return;
-    }
     fileInputRef.current?.click();
   };
 
   const handleExportClick = () => {
-    if (!isAuthenticated) {
-      openAuth('login');
-      return;
-    }
     exportConfiguration();
   };
 
@@ -161,47 +145,21 @@ export const Header: React.FC = () => {
           {/* Import Configuration Button */}
           <button
             onClick={handleImportClick}
-            title={isAuthenticated ? "Import JSON Configuration" : "Import Configuration (Log in required)"}
-            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer ${
-              isAuthenticated
-                ? 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700'
-                : 'bg-slate-900/80 hover:bg-slate-800 text-slate-400 border-slate-800 hover:border-amber-500/40'
-            }`}
+            title="Import JSON Configuration"
+            className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700"
           >
-            {isAuthenticated ? (
-              <Upload className="w-3.5 h-3.5 text-slate-400" />
-            ) : (
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
-            )}
+            <Upload className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden sm:inline">Import</span>
-            {!isAuthenticated && (
-              <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                Lock
-              </span>
-            )}
           </button>
 
           {/* Export Configuration Button */}
           <button
             onClick={handleExportClick}
-            title={isAuthenticated ? "Export JSON Configuration" : "Export Configuration (Log in required)"}
-            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer ${
-              isAuthenticated
-                ? 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700'
-                : 'bg-slate-900/80 hover:bg-slate-800 text-slate-400 border-slate-800 hover:border-amber-500/40'
-            }`}
+            title="Export JSON Configuration"
+            className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700"
           >
-            {isAuthenticated ? (
-              <Download className="w-3.5 h-3.5 text-slate-400" />
-            ) : (
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
-            )}
+            <Download className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden sm:inline">Export</span>
-            {!isAuthenticated && (
-              <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                Lock
-              </span>
-            )}
           </button>
 
           {/* Report Button: Opens CAD Drawing Sheet Viewer & PDF Exporter */}
@@ -225,7 +183,7 @@ export const Header: React.FC = () => {
               >
                 <ProfileAvatarIcon className="w-8 h-8" />
                 <span className={`absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full border-2 border-industrial-900 ${
-                  isSimSetupLocked ? 'bg-rose-500' : 'bg-emerald-400'
+                  hasEditAccess ? 'bg-emerald-400' : 'bg-amber-400'
                 }`} />
               </button>
 
@@ -247,27 +205,15 @@ export const Header: React.FC = () => {
                         {user.email}
                       </p>
                       <div className="mt-1">
-                        {user.plan === 'trial' ? (
-                          isSimSetupLocked ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                              <Lock className="w-2.5 h-2.5" />
-                              Trial Expired
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                              <Zap className="w-2.5 h-2.5 text-cyan-400" />
-                              {trialDaysRemaining}d trial left
-                            </span>
-                          )
-                        ) : isSimSetupLocked ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                            <Lock className="w-2.5 h-2.5" />
-                            License Expired
+                        {hasEditAccess ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
+                            Keyence Edit Access
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                            <Crown className="w-2.5 h-2.5 text-amber-400" />
-                            {licenseDaysRemaining}d left
+                            <Lock className="w-2.5 h-2.5 text-amber-400" />
+                            View-Only Access
                           </span>
                         )}
                       </div>

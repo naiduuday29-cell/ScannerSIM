@@ -6,18 +6,12 @@ import {
   Building,
   Calendar,
   CheckCircle2,
-  AlertTriangle,
   Lock,
   Unlock,
-  Zap,
   LogOut,
-  ShieldCheck,
-  RotateCcw,
-  Flame,
-  Key,
-  ShieldAlert
+  ShieldCheck
 } from 'lucide-react';
-import { useAuth, SubscriptionPlan } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { FirebaseConfigModal } from './FirebaseConfigModal';
 import { AdminLicenseModal } from './AdminLicenseModal';
 
@@ -34,25 +28,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 }) => {
   const {
     user,
-    isAuthenticated,
-    isSimSetupLocked,
-    trialDaysRemaining,
-    licenseDaysRemaining,
-    isFirebaseActive,
-    activateLicenseKey,
-    logout,
-    simulateTrialExpiry,
-    resetTrial
+    hasEditAccess,
+    logout
   } = useAuth();
 
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
   const [isFirebaseModalOpen, setIsFirebaseModalOpen] = useState(false);
   const [isAdminLicenseModalOpen, setIsAdminLicenseModalOpen] = useState(false);
-
-  // License Activation State
-  const [licenseInput, setLicenseInput] = useState('');
-  const [licenseError, setLicenseError] = useState<string | null>(null);
-  const [licenseLoading, setLicenseLoading] = useState(false);
 
   // Listen for admin shortcut: Ctrl+Shift+L or ?admin URL parameter to open license generator
   React.useEffect(() => {
@@ -75,68 +57,16 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   React.useEffect(() => {
     if (isOpen) {
       setSuccessBanner(null);
-      setLicenseError(null);
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleActivateLicense = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!licenseInput.trim()) {
-      setLicenseError('Please enter a license key.');
-      return;
-    }
-
-    setLicenseError(null);
-    setLicenseLoading(true);
-    try {
-      const res = await activateLicenseKey(licenseInput.trim());
-      if (res.success) {
-        setSuccessBanner(
-          `License successfully activated! ${res.durationDays} days of full access bound to ${user?.email}.`
-        );
-        setLicenseInput('');
-        setTimeout(() => {
-          setSuccessBanner(null);
-        }, 5000);
-      } else {
-        setLicenseError(res.error || 'Failed to activate license key.');
-      }
-    } catch (err: any) {
-      setLicenseError(err?.message || 'Unexpected activation error.');
-    } finally {
-      setLicenseLoading(false);
-    }
-  };
-
-  const getPlanBadge = (plan: SubscriptionPlan) => {
-    switch (plan) {
-      case 'yearly':
-        if (licenseDaysRemaining <= 0) {
-          return { text: 'Yearly License (Expired)', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-        }
-        return { text: `Yearly License (${licenseDaysRemaining}d left)`, color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
-      case 'half_yearly':
-        if (licenseDaysRemaining <= 0) {
-          return { text: 'Half-Year License (Expired)', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-        }
-        return { text: `Half-Year License (${licenseDaysRemaining}d left)`, color: 'bg-purple-500/20 text-purple-300 border-purple-500/40' };
-      case 'monthly':
-        if (licenseDaysRemaining <= 0) {
-          return { text: 'Monthly License (Expired)', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-        }
-        return { text: `Monthly License (${licenseDaysRemaining}d left)`, color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' };
-      case 'trial':
-      default:
-        if (isSimSetupLocked) {
-          return { text: '15-Day Free Trial (Expired)', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-        }
-        return { text: `15-Day Free Trial (${trialDaysRemaining}d remaining)`, color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' };
-    }
-  };
-
-  const planInfo = user ? getPlanBadge(user.plan) : null;
+  const planInfo = user
+    ? hasEditAccess
+      ? { text: 'Keyence Edit Access', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+      : { text: 'View-Only Access', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
+    : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
@@ -151,7 +81,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white tracking-wide">
-                  Account & Licensing Portal
+                  Account Portal
                 </h2>
                 {planInfo && (
                   <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${planInfo.color}`}>
@@ -160,7 +90,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-400">
-                Single-account duration licensing & simulation status
+                Domain-based edit access & simulation permissions
               </p>
             </div>
           </div>
@@ -265,133 +195,49 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </div>
               )}
 
-              {/* License / Trial Plan Status Card */}
+              {/* Access Permissions Status Card */}
               <div className={`p-5 rounded-xl border ${
-                isSimSetupLocked
-                  ? 'bg-rose-950/20 border-rose-500/40'
-                  : 'bg-slate-900/80 border-slate-800'
+                !hasEditAccess
+                  ? 'bg-amber-950/20 border-amber-500/40'
+                  : 'bg-emerald-950/20 border-emerald-500/40'
               } space-y-4`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      isSimSetupLocked ? 'bg-rose-500/20 text-rose-400' : 'bg-cyan-500/20 text-cyan-400'
+                      !hasEditAccess ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
                     }`}>
-                      {isSimSetupLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                      {!hasEditAccess ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-white">
-                        {user?.plan === 'trial'
-                          ? '15-Day Free Evaluation Trial'
-                          : `${user?.plan === 'yearly' ? 'Yearly' : user?.plan === 'half_yearly' ? 'Half-Year' : 'Monthly'} Commercial License`}
+                        {hasEditAccess ? 'Full Edit Access (@keyence.*)' : 'View-Only Access'}
                       </h4>
                       <p className="text-xs text-slate-400">
-                        {user?.plan === 'trial'
-                          ? 'Free evaluation period. Once expired, Sim Setup locks until a license is activated.'
-                          : `Bound to this account for an assigned duration of ${user?.licenseDurationDays || 30} days.`}
+                        {hasEditAccess
+                          ? 'Your verified @keyence.* email grants full editing across Sim Setup and Environment & Units.'
+                          : 'You can open the simulator, import configuration files, and inspect all settings in read-only mode.'}
                       </p>
                     </div>
                   </div>
 
                   <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md border ${
-                    isSimSetupLocked
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
-                      : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50'
+                    !hasEditAccess
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
                   }`}>
-                    {isSimSetupLocked
-                      ? 'EXPIRED'
-                      : user?.plan === 'trial'
-                      ? `${trialDaysRemaining} DAYS LEFT`
-                      : `${licenseDaysRemaining} DAYS LEFT`}
+                    {hasEditAccess ? 'EDIT ENABLED' : 'READ ONLY'}
                   </span>
                 </div>
 
-                {/* License Key details if assigned */}
-                {user?.activeLicenseKey && (
-                  <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between text-xs font-mono">
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] text-slate-500 block uppercase">Active Bound License Key:</span>
-                      <span className="text-cyan-300 font-bold">{user.activeLicenseKey}</span>
-                    </div>
-                    {user.licenseExpiresAt && (
-                      <div className="text-right space-y-0.5">
-                        <span className="text-[10px] text-slate-500 block uppercase">Expires on:</span>
-                        <span className="text-slate-300">{new Date(user.licenseExpiresAt).toLocaleDateString()}</span>
-                      </div>
-                    )}
+                <div className="p-3.5 rounded-lg bg-slate-950/60 border border-slate-800 text-xs leading-relaxed text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${hasEditAccess ? 'text-emerald-400' : 'text-amber-400'}`} />
+                    <span>
+                      {hasEditAccess
+                        ? 'All Sim Setup and Environment & Units controls are unlocked.'
+                        : 'To make changes to Sim Setup or Environment & Units, sign in with a verified @keyence.* email address.'}
+                    </span>
                   </div>
-                )}
-
-                {/* Lockout / Status Explanation */}
-                <div className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
-                  isSimSetupLocked
-                    ? 'bg-rose-950/40 border-rose-600/40 text-rose-200'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-300'
-                }`}>
-                  {isSimSetupLocked ? (
-                    <div className="flex items-start gap-2.5">
-                      <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="text-white block font-semibold mb-1">
-                          Sim Setup Tab is currently locked
-                        </strong>
-                        Your assigned evaluation or license duration has expired. Sim Setup (Conveyor, Part, and Scanner Deployment) is locked from modifications.
-                        <div className="mt-2 text-slate-300">
-                          To restore full access, activate a new single-account license key below.
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-                      <span>
-                        Sim Setup Tab is <strong>100% operational</strong>. All features unlocked for your account.
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* LICENSE KEY ACTIVATION BOX */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-industrial-900 border-2 border-cyan-500/50 shadow-xl space-y-3">
-                <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-cyan-400" />
-                  <h4 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
-                    Activate Your License Key
-                  </h4>
-                </div>
-
-                <form onSubmit={handleActivateLicense} className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    type="text"
-                    required
-                    placeholder="SIM-M30-XXXX-XXXX (Paste your license key here)"
-                    value={licenseInput}
-                    onChange={(e) => setLicenseInput(e.target.value.toUpperCase())}
-                    className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-200 placeholder-slate-500 tracking-wider focus:outline-none focus:border-cyan-400 shadow-inner"
-                  />
-                  <button
-                    type="submit"
-                    disabled={licenseLoading || !licenseInput.trim()}
-                    className="py-2.5 px-5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-cyan-950/50 cursor-pointer active:scale-95 transition-all"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{licenseLoading ? 'Verifying...' : 'Activate License'}</span>
-                  </button>
-                </form>
-
-                {licenseError && (
-                  <div className="p-2.5 rounded-lg bg-rose-950/50 border border-rose-500/50 flex items-center gap-2 text-xs text-rose-200">
-                    <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0" />
-                    <span>{licenseError}</span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-                  <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    Strict 1 License per Account Enforcement
-                  </span>
-                  <span>Instant Sim Setup Tab Unlocking</span>
                 </div>
               </div>
 
@@ -417,9 +263,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       <AdminLicenseModal
         isOpen={isAdminLicenseModalOpen}
         onClose={() => setIsAdminLicenseModalOpen(false)}
-        onSelectKeyToActivate={(key) => {
-          setLicenseInput(key);
-        }}
+        onSelectKeyToActivate={() => {}}
       />
 
       {/* Firebase Setup & Configuration Modal */}
