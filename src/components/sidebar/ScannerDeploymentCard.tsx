@@ -57,6 +57,10 @@ export const ScannerDeploymentCard: React.FC = () => {
   const [menuAnchorRect, setMenuAnchorRect] = useState<{ top: number; bottom: number; right: number } | null>(null);
   // Add-Scanner mount side picker modal
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [selectedAddPresetId, setSelectedAddPresetId] = useState<string>(() => {
+    const sr2000 = scannerLibrary.find(p => p.name.toUpperCase() === 'SR-2000N');
+    return sr2000?.id || scannerLibrary[0]?.id || '';
+  });
 
   const handleAddMountedScanner = (side: 'TOP' | 'BOTTOM' | 'FRONT' | 'BACK' | 'LEFT' | 'RIGHT') => {
     const sideOffsetZ = Number((conveyor.width / 2 + 0.55).toFixed(2));
@@ -101,7 +105,21 @@ export const ScannerDeploymentCard: React.FC = () => {
     };
 
     const cfg = configs[side];
-    addScanner(cfg);
+    const preset = scannerLibrary.find(p => p.id === selectedAddPresetId);
+    addScanner({
+      ...cfg,
+      ...(preset
+        ? {
+            optical: {
+              ...preset.optical,
+              scannerModel: preset.name,
+              twoPointCalibration: preset.optical.twoPointCalibration
+                ? { ...preset.optical.twoPointCalibration }
+                : undefined
+            }
+          }
+        : {})
+    });
     setIsOpen(true);
     setIsAddModalOpen(false);
   };
@@ -1051,20 +1069,44 @@ export const ScannerDeploymentCard: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-2.5">
-                {(['TOP', 'BOTTOM', 'FRONT', 'BACK', 'LEFT', 'RIGHT'] as const).map((side) => (
-                  <button
-                    key={side}
-                    type="button"
-                    onClick={() => handleAddMountedScanner(side)}
-                    className="py-3 px-4 rounded-xl bg-slate-950/80 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/60 text-center transition-all cursor-pointer group"
-                  >
-                    <div className="text-xs font-mono font-bold text-cyan-300 group-hover:text-cyan-200">
-                      {side}
-                    </div>
-                  </button>
-                ))}
+            <div className="p-4 space-y-4">
+              {/* Scanner Model Dropdown */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-mono font-semibold text-slate-300 uppercase tracking-wider">
+                  Scanner Model
+                </label>
+                <select
+                  value={selectedAddPresetId}
+                  onChange={(e) => setSelectedAddPresetId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 hover:border-cyan-500/50 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400 cursor-pointer"
+                >
+                  {scannerLibrary.map((preset) => (
+                    <option key={preset.id} value={preset.id} className="bg-slate-900 text-slate-100">
+                      {preset.name} ({preset.optical.horizontalFov.toFixed(0)}°×{preset.optical.verticalFov.toFixed(0)}°)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Mount Position Grid */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-mono font-semibold text-slate-300 uppercase tracking-wider">
+                  Mount Position
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(['TOP', 'BOTTOM', 'FRONT', 'BACK', 'LEFT', 'RIGHT'] as const).map((side) => (
+                    <button
+                      key={side}
+                      type="button"
+                      onClick={() => handleAddMountedScanner(side)}
+                      className="py-3 px-4 rounded-xl bg-slate-950/80 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/60 text-center transition-all cursor-pointer group"
+                    >
+                      <div className="text-xs font-mono font-bold text-cyan-300 group-hover:text-cyan-200">
+                        {side}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
