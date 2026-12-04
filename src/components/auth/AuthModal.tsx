@@ -115,7 +115,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const isVerified = await checkEmailVerified();
       if (isVerified) {
-        setStatusMessage('Email verified successfully! Activating your 15-day trial...');
+        setStatusMessage('Email verified successfully! Activating your account...');
         setTimeout(() => {
           onClose();
         }, 1200);
@@ -216,15 +216,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     ? 'Create Free Account'
                     : 'Engineer Login'}
                 </h3>
-                <p className="text-[11px] text-cyan-400 font-mono">
-                  {mode === 'verify'
-                    ? 'Email Verification'
-                    : mode === 'register'
-                    ? 'Use @keyence.* Email for Full Edit Access'
-                    : mode === 'forgot_password'
-                    ? 'Recover Access to Your Account'
-                    : 'Access Your Scanner Deployments'}
-                </p>
+                {mode !== 'register' && (
+                  <p className="text-[11px] text-cyan-400 font-mono">
+                    {mode === 'verify'
+                      ? 'Email Verification'
+                      : mode === 'forgot_password'
+                      ? 'Recover Access to Your Account'
+                      : 'Access Your Scanner Deployments'}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -273,9 +273,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }`}
                 >
                   <span>Register</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                    15D FREE
-                  </span>
                 </button>
               </div>
             )}
@@ -436,7 +433,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   disabled={loading}
                   className="w-full mt-2 py-2 px-4 rounded-lg bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950/50 border border-emerald-400/40 transition-all cursor-pointer"
                 >
-                  <span>{loading ? 'Creating Account...' : 'Start 15-Day Free Trial'}</span>
+                  <span>{loading ? 'Creating Account...' : 'Register'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </form>
@@ -463,7 +460,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1.5">
                     <p className="font-semibold text-white">Instructions:</p>
                     <p>1. Open your inbox and click the verification link in the email from Firebase.</p>
-                    <p>2. Once clicked, press the <strong>"I Have Verified"</strong> button below to activate your 15-day trial.</p>
+                    <p>2. Once clicked, press the <strong>"I Have Verified"</strong> button below to activate your account.</p>
                   </div>
 
                   <div className="space-y-2 pt-1">
@@ -474,7 +471,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950/50 border border-emerald-400/40 transition-all cursor-pointer"
                     >
                       <Check className="w-4 h-4" />
-                      <span>{loading ? 'Checking Status...' : 'I Have Verified (Activate Trial)'}</span>
+                      <span>{loading ? 'Checking Status...' : 'I Have Verified'}</span>
                     </button>
 
                     <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
@@ -503,12 +500,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         onClick={async () => {
                           setLoading(true);
                           await bypassEmailVerification();
-                          setStatusMessage('Trial activated successfully!');
+                          setStatusMessage('Account activated successfully!');
                           setTimeout(() => onClose(), 800);
                         }}
                         className="text-[10px] text-cyan-400/90 hover:text-cyan-300 underline font-mono cursor-pointer"
                       >
-                        Corporate filter holding your email? Click to activate trial directly →
+                        Corporate filter holding your email? Click to activate account directly →
                       </button>
                     </div>
                   </div>
@@ -563,7 +560,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950/50 border border-emerald-400/40 transition-all cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Verify & Activate 15-Day Free Trial</span>
+                    <span>Verify & Complete Registration</span>
                   </button>
                 </form>
               )
