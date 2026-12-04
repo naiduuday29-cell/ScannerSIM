@@ -69,37 +69,35 @@ export const CanvasToolbar: React.FC = () => {
   ];
 
   return (
-    <div className="absolute top-4 left-4 z-30 pointer-events-auto flex items-center gap-1.5 bg-industrial-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-700/60 shadow-xl text-xs">
+    <div className="absolute top-4 left-4 z-30 pointer-events-auto flex items-center gap-1 bg-industrial-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-700/60 shadow-xl text-xs">
       {buttons.map((btn) => (
         <button
           key={btn.id}
           onClick={btn.onClick}
           title={btn.label}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] transition-all ${
+          className={`flex items-center justify-center p-1.5 rounded-lg transition-all cursor-pointer ${
             btn.active
               ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
           }`}
         >
           {btn.icon}
-          <span className="hidden md:inline">{btn.label}</span>
         </button>
       ))}
 
-      <div className="w-px h-4 bg-slate-800 mx-1" />
+      <div className="w-px h-4 bg-slate-800 mx-0.5" />
 
       {/* Pan Mode Tool Toggle */}
       <button
         onClick={togglePanMode}
         title={isPanModeActive ? 'Pan Tool Active (Left-Click to Pan). Click for Orbit.' : 'Orbit Tool Active. Click to enable Left-Click Pan Tool.'}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] transition-all cursor-pointer ${
+        className={`flex items-center justify-center p-1.5 rounded-lg transition-all cursor-pointer ${
           isPanModeActive
             ? 'bg-amber-500/25 text-amber-300 border border-amber-500/50 shadow-sm'
-            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
         }`}
       >
         <Hand className="w-3.5 h-3.5" />
-        <span className="hidden md:inline">{isPanModeActive ? 'Pan Tool' : 'Pan'}</span>
       </button>
 
       {/* Camera Reset to Bird's Eye View */}
