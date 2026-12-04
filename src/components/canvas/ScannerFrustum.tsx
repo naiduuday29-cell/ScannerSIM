@@ -10,6 +10,7 @@ import {
   createPolyhedronWireframeGeometry,
   computeMirrorFoldedPath
 } from '../../utils/math3d';
+import { ScannerModelMesh } from './ScannerModelMesh';
 
 interface ScannerFrustumProps {
   scanner: Scanner;
@@ -179,49 +180,57 @@ export const ScannerFrustum: React.FC<ScannerFrustumProps> = ({ scanner }) => {
         }}
       >
         <group position={[0, 0, 0]}>
-          <mesh castShadow position={[0, 0, 0.08]}>
-            <boxGeometry args={[0.08, 0.08, 0.16]} />
-            <meshStandardMaterial
-              color={isSelected ? '#38bdf8' : '#1e293b'}
-              metalness={0.85}
-              roughness={0.25}
-            />
-          </mesh>
+          <ScannerModelMesh
+            scannerModel={scanner.optical.scannerModel}
+            isSelected={isSelected}
+            fallback={
+              <>
+                <mesh castShadow position={[0, 0, 0.08]}>
+                  <boxGeometry args={[0.08, 0.08, 0.16]} />
+                  <meshStandardMaterial
+                    color={isSelected ? '#38bdf8' : '#1e293b'}
+                    metalness={0.85}
+                    roughness={0.25}
+                  />
+                </mesh>
 
-          {isSelected && (
-            <lineSegments position={[0, 0, 0.08]}>
-              <edgesGeometry args={[new THREE.BoxGeometry(0.085, 0.085, 0.165)]} />
-              <lineBasicMaterial color="#00f0ff" linewidth={2} />
-            </lineSegments>
-          )}
+                {isSelected && (
+                  <lineSegments position={[0, 0, 0.08]}>
+                    <edgesGeometry args={[new THREE.BoxGeometry(0.085, 0.085, 0.165)]} />
+                    <lineBasicMaterial color="#00f0ff" linewidth={2} />
+                  </lineSegments>
+                )}
 
-          <mesh position={[0, 0, -0.015]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.028, 0.032, 0.04, 24]} />
-            <meshStandardMaterial color="#0f172a" metalness={0.9} roughness={0.15} />
-          </mesh>
+                <mesh position={[0, 0, -0.015]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[0.028, 0.032, 0.04, 24]} />
+                  <meshStandardMaterial color="#0f172a" metalness={0.9} roughness={0.15} />
+                </mesh>
 
-          <mesh position={[0, 0, -0.036]}>
-            <circleGeometry args={[0.025, 24]} />
-            <meshStandardMaterial color="#0284c7" roughness={0.05} metalness={0.95} />
-          </mesh>
+                <mesh position={[0, 0, -0.036]}>
+                  <circleGeometry args={[0.025, 24]} />
+                  <meshStandardMaterial color="#0284c7" roughness={0.05} metalness={0.95} />
+                </mesh>
 
-          <mesh position={[0, 0, -0.034]} rotation={[0, 0, 0]}>
-            <ringGeometry args={[0.026, 0.034, 24]} />
-            <meshBasicMaterial
-              color={isActivelyReading ? '#ffffff' : '#e0f2fe'}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
+                <mesh position={[0, 0, -0.034]} rotation={[0, 0, 0]}>
+                  <ringGeometry args={[0.026, 0.034, 24]} />
+                  <meshBasicMaterial
+                    color={isActivelyReading ? '#ffffff' : '#e0f2fe'}
+                    side={THREE.DoubleSide}
+                  />
+                </mesh>
 
-          <mesh position={[0, 0.032, 0.161]}>
-            <planeGeometry args={[0.02, 0.015]} />
-            <meshBasicMaterial ref={statusLedMatRef} color="#00f0ff" side={THREE.DoubleSide} />
-          </mesh>
+                <mesh position={[0, 0.032, 0.161]}>
+                  <planeGeometry args={[0.02, 0.015]} />
+                  <meshBasicMaterial ref={statusLedMatRef} color="#00f0ff" side={THREE.DoubleSide} />
+                </mesh>
 
-          <mesh position={[0, 0.055, 0.08]}>
-            <boxGeometry args={[0.03, 0.04, 0.05]} />
-            <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.3} />
-          </mesh>
+                <mesh position={[0, 0.055, 0.08]}>
+                  <boxGeometry args={[0.03, 0.04, 0.05]} />
+                  <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.3} />
+                </mesh>
+              </>
+            }
+          />
 
           {/* Direct Line-of-sight Sightline Ray (Only when no mirror active) */}
           {!mirrorPath && viewSettings.showOpticalRays && (

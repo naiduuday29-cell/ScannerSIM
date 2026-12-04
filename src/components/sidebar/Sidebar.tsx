@@ -101,7 +101,7 @@ export const Sidebar: React.FC = () => {
         {/* Scrollable Container */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {!hasEditAccess && (
-            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/35 text-[11px] text-amber-100 space-y-2">
+            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/35 text-[11px] text-amber-100">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono font-bold text-amber-300 uppercase tracking-wider text-[10px]">
                   <Eye className="w-3.5 h-3.5" />
@@ -117,11 +117,6 @@ export const Sidebar: React.FC = () => {
                   </button>
                 )}
               </div>
-              <p className="text-slate-300 leading-relaxed">
-                {isAuthenticated
-                  ? 'Your account is in view-only mode. Editing requires a @keyence.* email. You can import a file and inspect all settings.'
-                  : 'Anyone can import a file and inspect all setups. Sign in with a @keyence.* email to make changes.'}
-              </p>
             </div>
           )}
 

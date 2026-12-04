@@ -16,7 +16,7 @@ import {
   UnitConfig,
   ScannerLibraryPreset
 } from '../types';
-import { INITIAL_SCANNERS, PRESET_TUNNELS } from '../utils/presets';
+import { INITIAL_SCANNERS, PRESET_TUNNELS, DEFAULT_SCANNER_LIBRARY } from '../utils/presets';
 import { getCartonBarcodeTargets, getTyreBarcodeTargets, getScannerMatrix, testBarcodeScannerIntersection } from '../utils/math3d';
 import { useAuth } from './AuthContext';
 import * as THREE from 'three';
@@ -122,12 +122,16 @@ function loadInitialScannerLibrary(): ScannerLibraryPreset[] {
     const raw = localStorage.getItem(SCANNER_LIBRARY_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        const existingIds = new Set(parsed.map((p: ScannerLibraryPreset) => p.id));
+        const missingDefaults = DEFAULT_SCANNER_LIBRARY.filter(d => !existingIds.has(d.id));
+        return [...parsed, ...missingDefaults];
+      }
     }
   } catch (e) {
     console.error('Failed to load scanner library from storage', e);
   }
-  return []; // Empty when started as requested
+  return DEFAULT_SCANNER_LIBRARY;
 }
 
 const DEFAULT_CARTON: CartonConfig = {
@@ -340,14 +344,24 @@ export const SimulatorProvider: React.FC<{ children: ReactNode }> = ({ children 
       position: scanner?.position || { x: 0.0, y: 1.1, z: 0.0 },
       rotation: scanner?.rotation || { pitch: -90, roll: 0, yaw: 0 },
       optical: scanner?.optical || {
-        horizontalFov: 55,
-        verticalFov: 42,
-        dofNear: 0.35,
-        dofFar: 1.40,
-        maxRange: 2.1,
-        resolution: '3.2 MP Matrix',
-        scannerModel: 'Standard Imager',
-        focalLengthMm: 16
+        horizontalFov: 18.78,
+        verticalFov: 14.14,
+        dofNear: 0.1,
+        dofFar: 2.0,
+        maxRange: 2.5,
+        resolution: 'High-Speed Matrix',
+        scannerModel: 'SR-2000N',
+        focalLengthMm: 16,
+        twoPointCalibration: {
+          enabled: true,
+          d1: 0.1,
+          w1: 0.032,
+          h1: 0.024,
+          d2: 2.0,
+          w2: 0.66,
+          h2: 0.495,
+          syncDof: true
+        }
       },
       color: scanner?.color || colors[scanners.length % colors.length]
     };

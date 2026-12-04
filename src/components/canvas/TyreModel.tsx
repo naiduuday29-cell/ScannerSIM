@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useSimulator } from '../../context/SimulatorContext';
-import { getTyreBeadBarcodeTexture, getTyreTexture } from '../../utils/textureGenerator';
+import { getTyreBeadBarcodeTexture, getTyreTexture, getTyreBumpTexture } from '../../utils/textureGenerator';
 
 export const TyreModel: React.FC = () => {
   const { conveyor, tyre, motion, telemetry, getActiveTyreDimensions } = useSimulator();
@@ -17,6 +17,7 @@ export const TyreModel: React.FC = () => {
   const halfH = height / 2;
 
   const tyreTexture = useMemo(() => getTyreTexture(), []);
+  const tyreBumpTexture = useMemo(() => getTyreBumpTexture(), []);
   const barcodeTexture = useMemo(
     () => getTyreBeadBarcodeTexture('1234 5678'),
     []
@@ -138,10 +139,12 @@ export const TyreModel: React.FC = () => {
         receiveShadow
       >
         <meshStandardMaterial
-          color="#1c2027"
-          roughness={0.72}
-          metalness={0.12}
+          color="#2a303a"
+          roughness={0.78}
+          metalness={0.1}
           map={tyreTexture}
+          bumpMap={tyreBumpTexture}
+          bumpScale={0.015}
         />
       </mesh>
 

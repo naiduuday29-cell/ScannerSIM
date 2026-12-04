@@ -20,7 +20,7 @@ export type SubscriptionPlan = 'trial' | 'monthly' | 'half_yearly' | 'yearly';
 
 export const isKeyenceEmail = (email?: string | null): boolean => {
   if (!email) return false;
-  return /^[^@\s]+@keyence\.[a-z0-9.-]+$/i.test(email.trim());
+  return /^[^@\s]+@([a-z0-9-]+\.)*keyence\.[a-z0-9.-]+$/i.test(email.trim());
 };
 
 export interface UserProfile {
@@ -184,7 +184,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           name: fbUser.displayName || localData?.name || normEmail.split('@')[0] || 'Engineer',
           email: normEmail,
           company: localData?.company || 'Vision Systems',
-          isEmailVerified: fbUser.emailVerified,
+          isEmailVerified: fbUser.emailVerified || Boolean(localData?.isEmailVerified),
           registeredAt,
           plan: localData?.plan || 'trial',
           planActivatedAt: localData?.planActivatedAt || registeredAt,
@@ -244,9 +244,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const trialDaysRemaining = 0;
   const licenseDaysRemaining = calculateLicenseDaysRemaining(user);
 
-  // Edit access is granted only to verified users with a @keyence.* email address.
+  // Edit access is granted to logged-in users with a @keyence.* email address.
   // Everyone else can open the app, import files, and view setups in read-only mode.
-  const hasEditAccess = Boolean(user && user.isEmailVerified && isKeyenceEmail(user.email));
+  const hasEditAccess = Boolean(user && isKeyenceEmail(user.email));
   const isSimSetupLocked = !hasEditAccess;
 
   // Sign In

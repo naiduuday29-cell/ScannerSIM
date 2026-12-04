@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import {
   ChevronDown,
@@ -9,7 +10,6 @@ import {
   Eye,
   EyeOff,
   Crosshair,
-  Calculator,
   GripVertical,
   MoreVertical,
   BookOpen,
@@ -23,11 +23,11 @@ import {
 import { useSimulator } from '../../context/SimulatorContext';
 import { NumberSliderInput } from '../common/NumberSliderInput';
 import { toDisplayLength, fromDisplayLength } from '../../utils/units';
-import { TwoPointFovCalculator } from './TwoPointFovCalculator';
 import { computeMirrorFoldedPath, getDefaultMirrorConfig } from '../../utils/math3d';
 
 export const ScannerDeploymentCard: React.FC = () => {
   const {
+    canEdit,
     units,
     scanners,
     selectedScannerId,
@@ -54,8 +54,58 @@ export const ScannerDeploymentCard: React.FC = () => {
   const [canDragScannerId, setCanDragScannerId] = useState<string | null>(null);
   // 3-dots dropdown menu state
   const [openMenuScannerId, setOpenMenuScannerId] = useState<string | null>(null);
-  // Input mode per scanner: 'angles' (default) or 'twopoint' (2-distance capture area)
-  const [fovInputMode, setFovInputMode] = useState<Record<string, 'angles' | 'twopoint'>>({});
+  const [menuAnchorRect, setMenuAnchorRect] = useState<{ top: number; bottom: number; right: number } | null>(null);
+  // Add-Scanner mount side picker modal
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  const handleAddMountedScanner = (side: 'TOP' | 'BOTTOM' | 'FRONT' | 'BACK' | 'LEFT' | 'RIGHT') => {
+    const sideOffsetZ = Number((conveyor.width / 2 + 0.55).toFixed(2));
+    const configs: Record<
+      'TOP' | 'BOTTOM' | 'FRONT' | 'BACK' | 'LEFT' | 'RIGHT',
+      {
+        name: string;
+        position: { x: number; y: number; z: number };
+        rotation: { pitch: number; yaw: number; roll: number };
+      }
+    > = {
+      TOP: {
+        name: `Top Scanner ${scanners.length + 1}`,
+        position: { x: 0.0, y: 1.25, z: 0.0 },
+        rotation: { pitch: -90, yaw: 0, roll: 90 }
+      },
+      BOTTOM: {
+        name: `Bottom Scanner ${scanners.length + 1}`,
+        position: { x: 0.0, y: -0.65, z: 0.0 },
+        rotation: { pitch: 90, yaw: 0, roll: 90 }
+      },
+      FRONT: {
+        name: `Front Scanner ${scanners.length + 1}`,
+        position: { x: 0.9, y: 0.45, z: 0.0 },
+        rotation: { pitch: -15, yaw: 90, roll: 0 }
+      },
+      BACK: {
+        name: `Back Scanner ${scanners.length + 1}`,
+        position: { x: -0.9, y: 0.45, z: 0.0 },
+        rotation: { pitch: -15, yaw: -90, roll: 0 }
+      },
+      LEFT: {
+        name: `Left Scanner ${scanners.length + 1}`,
+        position: { x: 0.0, y: 0.35, z: -sideOffsetZ },
+        rotation: { pitch: 0, yaw: 180, roll: 90 }
+      },
+      RIGHT: {
+        name: `Right Scanner ${scanners.length + 1}`,
+        position: { x: 0.0, y: 0.35, z: sideOffsetZ },
+        rotation: { pitch: 0, yaw: 0, roll: 90 }
+      }
+    };
+
+    const cfg = configs[side];
+    addScanner(cfg);
+    setIsOpen(true);
+    setIsAddModalOpen(false);
+  };
+
   // Advanced mirror 3D position disclosure per scanner
   const [expandedMirrorAdvanced, setExpandedMirrorAdvanced] = useState<Record<string, boolean>>({});
 
@@ -94,7 +144,9 @@ export const ScannerDeploymentCard: React.FC = () => {
 
         <div className="flex items-center gap-1.5">
           <button
-            onClick={() => addScanner()}
+            onClick={() => {
+              if (canEdit) setIsAddModalOpen(true);
+            }}
             className="flex items-center gap-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition-all shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -236,7 +288,18 @@ export const ScannerDeploymentCard: React.FC = () => {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setOpenMenuScannerId(openMenuScannerId === scanner.id ? null : scanner.id);
+                            if (openMenuScannerId === scanner.id) {
+                              setOpenMenuScannerId(null);
+                              setMenuAnchorRect(null);
+                            } else {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setMenuAnchorRect({
+                                top: rect.top,
+                                bottom: rect.bottom,
+                                right: rect.right
+                              });
+                              setOpenMenuScannerId(scanner.id);
+                            }
                           }}
                           title="Scanner options"
                           className={`p-1 rounded transition-colors ${
@@ -250,21 +313,29 @@ export const ScannerDeploymentCard: React.FC = () => {
                           <MoreVertical className="w-3.5 h-3.5" />
                         </button>
 
-                        {/* Dropdown List Card */}
-                        {openMenuScannerId === scanner.id && (
+                        {/* Dropdown List Card rendered via Portal so it is never cropped */}
+                        {openMenuScannerId === scanner.id && menuAnchorRect && createPortal(
                           <>
                             {/* Backdrop to capture outside clicks */}
                             <div
-                              className="fixed inset-0 z-40 cursor-default"
+                              className="fixed inset-0 z-50 cursor-default"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setOpenMenuScannerId(null);
+                                setMenuAnchorRect(null);
                               }}
                             />
 
                             {/* Menu Card */}
                             <div
-                              className="absolute right-0 top-full mt-1 w-52 bg-slate-900 border border-slate-700/90 rounded-xl shadow-2xl z-50 py-1.5 text-[11px] font-medium text-slate-200 backdrop-blur-md"
+                              style={{
+                                position: 'fixed',
+                                left: Math.max(8, menuAnchorRect.right - 208),
+                                ...(menuAnchorRect.bottom + 260 > window.innerHeight
+                                  ? { bottom: Math.max(8, window.innerHeight - menuAnchorRect.top + 4) }
+                                  : { top: menuAnchorRect.bottom + 4 })
+                              }}
+                              className="w-52 bg-slate-900 border border-slate-700/90 rounded-xl shadow-2xl z-[60] py-1.5 text-[11px] font-medium text-slate-200 backdrop-blur-md"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {/* Scanner FOV Preset Section Header */}
@@ -383,7 +454,8 @@ export const ScannerDeploymentCard: React.FC = () => {
                                 <span>Delete</span>
                               </button>
                             </div>
-                          </>
+                          </>,
+                          document.body
                         )}
                       </div>
 
@@ -426,28 +498,10 @@ export const ScannerDeploymentCard: React.FC = () => {
                           }}
                         />
 
-                        {/* Pos Y */}
+                        {/* Pos Y (Across Belt Width -> maps to 3D Z) */}
                         <NumberSliderInput
-                          label="Position Y (Height Above Belt)"
-                          tooltip="Elevation above conveyor top surface (+Y above belt, negative Y underneath gap)."
-                          value={toDisplayLength(scanner.position.y, dimUnit)}
-                          unit={dimUnit}
-                          min={dimUnit === 'mm' ? -800 : dimUnit === 'in' ? -32 : -0.8}
-                          max={dimUnit === 'mm' ? 2400 : dimUnit === 'in' ? 95 : 2.4}
-                          step={posStep}
-                          disabled={scanner.isLocked}
-                          accentColor="accent-cyan-400"
-                          onChange={(val) => {
-                            updateScanner(scanner.id, {
-                              position: { ...scanner.position, y: fromDisplayLength(val, dimUnit) }
-                            });
-                          }}
-                        />
-
-                        {/* Pos Z */}
-                        <NumberSliderInput
-                          label="Position Z (Across Belt Width)"
-                          tooltip="Lateral offset perpendicular to belt. Negative Z is left side, positive Z is right side."
+                          label="Position Y (Across Belt Width)"
+                          tooltip="Lateral offset perpendicular to belt. Negative Y is left side, positive Y is right side."
                           value={toDisplayLength(scanner.position.z, dimUnit)}
                           unit={dimUnit}
                           min={-posRange}
@@ -458,6 +512,24 @@ export const ScannerDeploymentCard: React.FC = () => {
                           onChange={(val) => {
                             updateScanner(scanner.id, {
                               position: { ...scanner.position, z: fromDisplayLength(val, dimUnit) }
+                            });
+                          }}
+                        />
+
+                        {/* Pos Z (Height Above Belt -> maps to 3D Y) */}
+                        <NumberSliderInput
+                          label="Position Z (Height Above Belt)"
+                          tooltip="Elevation above conveyor top surface (+Z above belt, negative Z underneath gap)."
+                          value={toDisplayLength(scanner.position.y, dimUnit)}
+                          unit={dimUnit}
+                          min={dimUnit === 'mm' ? -800 : dimUnit === 'in' ? -32 : -0.8}
+                          max={dimUnit === 'mm' ? 2400 : dimUnit === 'in' ? 95 : 2.4}
+                          step={posStep}
+                          disabled={scanner.isLocked}
+                          accentColor="accent-cyan-400"
+                          onChange={(val) => {
+                            updateScanner(scanner.id, {
+                              position: { ...scanner.position, y: fromDisplayLength(val, dimUnit) }
                             });
                           }}
                         />
@@ -531,141 +603,8 @@ export const ScannerDeploymentCard: React.FC = () => {
                       {/* OPTICAL SPECS */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-[11px] border-b border-slate-800 pb-1">
-                          <span className="font-semibold text-amber-400">Field of View & Focus</span>
-                          {/* Segmented Mode Switch */}
-                          <div className={`flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px] font-mono ${
-                            scanner.isLocked ? 'opacity-50 pointer-events-none' : ''
-                          }`}>
-                            <button
-                              type="button"
-                              disabled={scanner.isLocked}
-                              onClick={() => {
-                                setFovInputMode(prev => ({ ...prev, [scanner.id]: 'angles' }));
-                                if (scanner.optical.twoPointCalibration?.enabled) {
-                                  updateScanner(scanner.id, {
-                                    optical: {
-                                      ...scanner.optical,
-                                      twoPointCalibration: {
-                                        ...scanner.optical.twoPointCalibration,
-                                        enabled: false
-                                      }
-                                    }
-                                  });
-                                }
-                              }}
-                              className={`px-2 py-0.5 rounded transition-all cursor-pointer ${
-                                (fovInputMode[scanner.id] || (scanner.optical.twoPointCalibration?.enabled ? 'twopoint' : 'angles')) === 'angles'
-                                  ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40 shadow-sm'
-                                  : 'text-slate-400 hover:text-slate-200'
-                              }`}
-                            >
-                              Angles (°)
-                            </button>
-                            <button
-                              type="button"
-                              disabled={scanner.isLocked}
-                              onClick={() => {
-                                setFovInputMode(prev => ({ ...prev, [scanner.id]: 'twopoint' }));
-                                const existingCal = scanner.optical.twoPointCalibration;
-                                const d1 = existingCal?.d1 ?? scanner.optical.dofNear;
-                                const d2 = existingCal?.d2 ?? scanner.optical.dofFar;
-                                const hRad = THREE.MathUtils.degToRad(scanner.optical.horizontalFov);
-                                const vRad = THREE.MathUtils.degToRad(scanner.optical.verticalFov);
-                                const w1 = existingCal?.w1 ?? (2 * d1 * Math.tan(hRad / 2));
-                                const h1 = existingCal?.h1 ?? (2 * d1 * Math.tan(vRad / 2));
-                                const w2 = existingCal?.w2 ?? (2 * d2 * Math.tan(hRad / 2));
-                                const h2 = existingCal?.h2 ?? (2 * d2 * Math.tan(vRad / 2));
-
-                                updateScanner(scanner.id, {
-                                  optical: {
-                                    ...scanner.optical,
-                                    twoPointCalibration: {
-                                      enabled: true,
-                                      d1,
-                                      w1,
-                                      h1,
-                                      d2,
-                                      w2,
-                                      h2,
-                                      syncDof: true
-                                    }
-                                  }
-                                });
-                              }}
-                              className={`px-2 py-0.5 rounded transition-all flex items-center gap-1 cursor-pointer ${
-                                (fovInputMode[scanner.id] || (scanner.optical.twoPointCalibration?.enabled ? 'twopoint' : 'angles')) === 'twopoint'
-                                  ? 'bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40 shadow-sm'
-                                  : 'text-slate-400 hover:text-slate-200'
-                              }`}
-                            >
-                              <Calculator className="w-3 h-3" />
-                              <span>2-Point Calc</span>
-                            </button>
-                          </div>
+                          <span className="font-semibold text-amber-400">Depth of Field & Focus</span>
                         </div>
-
-                        {/* MODE 1: Direct Angles */}
-                        {(fovInputMode[scanner.id] || (scanner.optical.twoPointCalibration?.enabled ? 'twopoint' : 'angles')) === 'angles' ? (
-                          <>
-                            {/* Horizontal FOV */}
-                            <NumberSliderInput
-                              label="Horizontal FOV (X-Axis)"
-                              tooltip="Optical spread angle across camera sensor width. Wider lenses provide larger field coverage."
-                              value={scanner.optical.horizontalFov}
-                              unit="°"
-                              min={25}
-                              max={85}
-                              step={1}
-                              precision={1}
-                              disabled={scanner.isLocked}
-                              accentColor="accent-amber-400"
-                              onChange={(val) => {
-                                updateScanner(scanner.id, {
-                                  optical: { ...scanner.optical, horizontalFov: val }
-                                });
-                              }}
-                            />
-
-                            {/* Vertical FOV */}
-                            <NumberSliderInput
-                              label="Vertical FOV (Y-Axis)"
-                              tooltip="Optical spread angle across camera sensor height."
-                              value={scanner.optical.verticalFov}
-                              unit="°"
-                              min={20}
-                              max={70}
-                              step={1}
-                              precision={1}
-                              disabled={scanner.isLocked}
-                              accentColor="accent-amber-400"
-                              onChange={(val) => {
-                                updateScanner(scanner.id, {
-                                  optical: { ...scanner.optical, verticalFov: val }
-                                });
-                              }}
-                            />
-                          </>
-                        ) : (
-                          /* MODE 2: 2-Point Distance Capture Area Calculator */
-                          <TwoPointFovCalculator
-                            key={scanner.id}
-                            scanner={scanner}
-                            dimUnit={dimUnit}
-                            disabled={scanner.isLocked}
-                            onApply={({ horizontalFov, verticalFov, dofNear, dofFar, calibrationData }) => {
-                              updateScanner(scanner.id, {
-                                optical: {
-                                  ...scanner.optical,
-                                  horizontalFov,
-                                  verticalFov,
-                                  ...(dofNear !== undefined ? { dofNear } : {}),
-                                  ...(dofFar !== undefined ? { dofFar } : {}),
-                                  twoPointCalibration: calibrationData
-                                }
-                              });
-                            }}
-                          />
-                        )}
 
                         {/* DOF Near */}
                         <NumberSliderInput
@@ -1084,6 +1023,53 @@ export const ScannerDeploymentCard: React.FC = () => {
             })
           )}
         </div>
+      )}
+
+      {/* Mount Side Selection Modal for "+ Add Scanner" */}
+      {isAddModalOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => setIsAddModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-slate-900 border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden text-slate-100 font-sans"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-industrial-950 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Crosshair className="w-4 h-4 text-cyan-400" />
+                <h3 className="text-sm font-bold font-mono uppercase tracking-wide text-white">
+                  Select Scanner Mount Side
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+                className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="p-4">
+              <div className="grid grid-cols-2 gap-2.5">
+                {(['TOP', 'BOTTOM', 'FRONT', 'BACK', 'LEFT', 'RIGHT'] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    onClick={() => handleAddMountedScanner(side)}
+                    className="py-3 px-4 rounded-xl bg-slate-950/80 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/60 text-center transition-all cursor-pointer group"
+                  >
+                    <div className="text-xs font-mono font-bold text-cyan-300 group-hover:text-cyan-200">
+                      {side}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

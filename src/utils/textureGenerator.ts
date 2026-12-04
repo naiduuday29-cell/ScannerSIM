@@ -331,29 +331,197 @@ export function getConveyorBeltTexture(baseColor = '#00843D'): THREE.CanvasTextu
  * Vulcanized rubber tyre tread and sidewall texture
  */
 export function getTyreTexture(): THREE.CanvasTexture {
-  const cacheKey = 'tyre_texture';
+  const cacheKey = 'tyre_texture_v2';
   if (textureCache[cacheKey]) return textureCache[cacheKey];
 
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
+  canvas.width = 1024;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#1e242d';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width;
+  const h = canvas.height;
 
-  ctx.strokeStyle = '#0f1318';
-  ctx.lineWidth = 4;
-  for (let i = 0; i < canvas.width; i += 24) {
+  // Base vulcanized dark rubber
+  ctx.fillStyle = '#20252d';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle rubber micro-grain
+  for (let i = 0; i < 6000; i++) {
+    const gx = Math.random() * w;
+    const gy = Math.random() * h;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.12)';
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  // Sidewall molding rings (bottom & top sidewall bands)
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 3;
+  [0.14, 0.19, 0.24, 0.76, 0.81, 0.86].forEach((frac) => {
     ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, canvas.height);
+    ctx.moveTo(0, h * frac);
+    ctx.lineTo(w, h * frac);
+    ctx.stroke();
+  });
+
+  // Sidewall radial ribs
+  ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < w; x += 16) {
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.12);
+    ctx.lineTo(x + 4, h * 0.27);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.88);
+    ctx.lineTo(x + 4, h * 0.73);
+    ctx.stroke();
+  }
+
+  // Tread band (center 28%..72% of V)
+  const treadTop = h * 0.28;
+  const treadBot = h * 0.72;
+  ctx.fillStyle = '#181c22';
+  ctx.fillRect(0, treadTop, w, treadBot - treadTop);
+
+  // Circumferential main water channels
+  ctx.fillStyle = '#0c0f13';
+  [0.37, 0.46, 0.54, 0.63].forEach((frac) => {
+    ctx.fillRect(0, h * frac - 4, w, 8);
+  });
+
+  // Angled shoulder & center tread lugs
+  const step = 32;
+  ctx.strokeStyle = '#0c0f13';
+  ctx.lineWidth = 7;
+  for (let x = -step; x < w + step; x += step) {
+    // Top shoulder lugs
+    ctx.beginPath();
+    ctx.moveTo(x, treadTop);
+    ctx.lineTo(x + 14, h * 0.37);
+    ctx.stroke();
+
+    // Bottom shoulder lugs (mirrored chevron)
+    ctx.beginPath();
+    ctx.moveTo(x, treadBot);
+    ctx.lineTo(x + 14, h * 0.63);
+    ctx.stroke();
+
+    // Center sipes
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + 8, h * 0.39);
+    ctx.lineTo(x + 18, h * 0.45);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x + 8, h * 0.61);
+    ctx.lineTo(x + 18, h * 0.55);
+    ctx.stroke();
+    ctx.lineWidth = 7;
+  }
+
+  // Highlight raised tread block edges slightly for visual crispness
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < w; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x + 6, treadTop + 3);
+    ctx.lineTo(x + 18, h * 0.36);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x + 6, treadBot - 3);
+    ctx.lineTo(x + 18, h * 0.64);
     ctx.stroke();
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = 8;
+  textureCache[cacheKey] = texture;
+  return texture;
+}
+
+/**
+ * Matching grayscale bump map for tyre tread depth & sidewall ribs
+ */
+export function getTyreBumpTexture(): THREE.CanvasTexture {
+  const cacheKey = 'tyre_bump_v2';
+  if (textureCache[cacheKey]) return textureCache[cacheKey];
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Mid-gray base
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, w, h);
+
+  // Sidewall ribs
+  ctx.strokeStyle = '#a8a8a8';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < w; x += 16) {
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.12);
+    ctx.lineTo(x + 4, h * 0.27);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.88);
+    ctx.lineTo(x + 4, h * 0.73);
+    ctx.stroke();
+  }
+
+  // Raised tread blocks
+  const treadTop = h * 0.28;
+  const treadBot = h * 0.72;
+  ctx.fillStyle = '#d0d0d0';
+  ctx.fillRect(0, treadTop, w, treadBot - treadTop);
+
+  // Recessed grooves (dark)
+  ctx.fillStyle = '#181818';
+  [0.37, 0.46, 0.54, 0.63].forEach((frac) => {
+    ctx.fillRect(0, h * frac - 4, w, 8);
+  });
+
+  const step = 32;
+  ctx.strokeStyle = '#181818';
+  ctx.lineWidth = 7;
+  for (let x = -step; x < w + step; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, treadTop);
+    ctx.lineTo(x + 14, h * 0.37);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, treadBot);
+    ctx.lineTo(x + 14, h * 0.63);
+    ctx.stroke();
+
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + 8, h * 0.39);
+    ctx.lineTo(x + 18, h * 0.45);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x + 8, h * 0.61);
+    ctx.lineTo(x + 18, h * 0.55);
+    ctx.stroke();
+    ctx.lineWidth = 7;
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = 8;
   textureCache[cacheKey] = texture;
   return texture;
 }

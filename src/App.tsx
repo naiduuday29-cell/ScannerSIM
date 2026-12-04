@@ -6,7 +6,6 @@ import { Sidebar } from './components/sidebar/Sidebar';
 import { MainCanvas } from './components/canvas/MainCanvas';
 import { ViewCube } from './components/navigation/ViewCube';
 import { TransportControls } from './components/controls/TransportControls';
-import { TelemetryDashboard } from './components/analysis/TelemetryDashboard';
 import { CanvasToolbar } from './components/controls/CanvasToolbar';
 
 export const App: React.FC = () => {
@@ -35,9 +34,6 @@ export const App: React.FC = () => {
 
               {/* Simulation Motion Timeline & Transport (Bottom-Center) */}
               <TransportControls />
-
-              {/* Real-Time Telemetry & Coverage Analysis (Bottom-Right) */}
-              <TelemetryDashboard />
             </main>
           </div>
         </div>

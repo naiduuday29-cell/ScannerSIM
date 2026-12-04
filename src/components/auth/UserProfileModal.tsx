@@ -6,8 +6,6 @@ import {
   Building,
   Calendar,
   CheckCircle2,
-  Lock,
-  Unlock,
   LogOut,
   ShieldCheck
 } from 'lucide-react';
@@ -28,7 +26,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 }) => {
   const {
     user,
-    hasEditAccess,
     logout
   } = useAuth();
 
@@ -62,12 +59,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   if (!isOpen) return null;
 
-  const planInfo = user
-    ? hasEditAccess
-      ? { text: 'Keyence Edit Access', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
-      : { text: 'View-Only Access', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
-    : null;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden font-sans">
@@ -79,19 +70,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <User className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white tracking-wide">
-                  Account Portal
-                </h2>
-                {planInfo && (
-                  <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${planInfo.color}`}>
-                    {planInfo.text}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-400">
-                Domain-based edit access & simulation permissions
-              </p>
+              <h2 className="text-base font-bold text-white tracking-wide">
+                Account Portal
+              </h2>
             </div>
           </div>
 
@@ -194,52 +175,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </button>
                 </div>
               )}
-
-              {/* Access Permissions Status Card */}
-              <div className={`p-5 rounded-xl border ${
-                !hasEditAccess
-                  ? 'bg-amber-950/20 border-amber-500/40'
-                  : 'bg-emerald-950/20 border-emerald-500/40'
-              } space-y-4`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      !hasEditAccess ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
-                    }`}>
-                      {!hasEditAccess ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">
-                        {hasEditAccess ? 'Full Edit Access (@keyence.*)' : 'View-Only Access'}
-                      </h4>
-                      <p className="text-xs text-slate-400">
-                        {hasEditAccess
-                          ? 'Your verified @keyence.* email grants full editing across Sim Setup and Environment & Units.'
-                          : 'You can open the simulator, import configuration files, and inspect all settings in read-only mode.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md border ${
-                    !hasEditAccess
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                  }`}>
-                    {hasEditAccess ? 'EDIT ENABLED' : 'READ ONLY'}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-lg bg-slate-950/60 border border-slate-800 text-xs leading-relaxed text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${hasEditAccess ? 'text-emerald-400' : 'text-amber-400'}`} />
-                    <span>
-                      {hasEditAccess
-                        ? 'All Sim Setup and Environment & Units controls are unlocked.'
-                        : 'To make changes to Sim Setup or Environment & Units, sign in with a verified @keyence.* email address.'}
-                    </span>
-                  </div>
-                </div>
-              </div>
 
             </div>
         </div>

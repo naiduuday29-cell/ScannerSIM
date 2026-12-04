@@ -150,28 +150,6 @@ export const PartSettingsCard: React.FC = () => {
           {/* ============================================================== */}
           {partType === 'carton' && (
             <div className="space-y-3.5">
-              {/* Carton Profile */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5 text-slate-300 font-medium">
-                  <span>Carton Profile</span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['small', 'large', 'custom'] as const).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => updateCarton({ activeTarget: type })}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-mono font-medium capitalize border transition-all ${
-                        carton.activeTarget === type
-                          ? 'bg-amber-500/20 border-amber-500/70 text-amber-300 font-bold shadow-sm'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Carton Dimensions */}
               <div className="space-y-2 bg-slate-950/50 p-2.5 rounded-lg border border-slate-800/70">
                 <div className="text-[11px] font-semibold text-slate-300 mb-1 flex items-center justify-between">
@@ -360,25 +338,6 @@ export const PartSettingsCard: React.FC = () => {
                   accentColor="accent-cyan-400"
                   onChange={(val) => updateCarton({ barcodeOffsetV: val / 100 })}
                 />
-
-                {/* Quick 2D surface position presets */}
-                <div className="grid grid-cols-5 gap-1 pt-1 border-t border-slate-800 text-[9px] font-mono">
-                  {[
-                    { label: 'Center', u: 0, v: 0 },
-                    { label: 'Top-R', u: 0.3, v: 0.3 },
-                    { label: 'Btm-L', u: -0.3, v: -0.3 },
-                    { label: 'Left', u: -0.35, v: 0 },
-                    { label: 'Right', u: 0.35, v: 0 },
-                  ].map((p, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => updateCarton({ barcodeOffsetU: p.u, barcodeOffsetV: p.v })}
-                      className="py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 text-center transition-colors"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           )}
@@ -388,28 +347,6 @@ export const PartSettingsCard: React.FC = () => {
           {/* ============================================================== */}
           {partType === 'tyre' && (
             <div className="space-y-3.5">
-              {/* Tyre Profile */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5 text-slate-300 font-medium">
-                  <span>Tyre Profile</span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['passenger', 'truck', 'custom'] as const).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => updateTyre({ activeTarget: type })}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-mono font-medium capitalize border transition-all ${
-                        tyre.activeTarget === type
-                          ? 'bg-cyan-500/20 border-cyan-500/70 text-cyan-300 font-bold shadow-sm'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Tyre Dimensions */}
               <div className="space-y-2 bg-slate-950/50 p-2.5 rounded-lg border border-slate-800/70">
                 <div className="text-[11px] font-semibold text-slate-300 mb-1 flex items-center justify-between">
@@ -572,24 +509,6 @@ export const PartSettingsCard: React.FC = () => {
                     onChange={(val) => updateTyre({ radialDistanceRatio: val / 100 })}
                   />
                 )}
-
-                {/* Quick Angle Snaps */}
-                <div className="grid grid-cols-4 gap-1 pt-1 border-t border-slate-800 text-[10px] font-mono">
-                  {[
-                    { label: '0° North', angle: 0 },
-                    { label: '90° East', angle: 90 },
-                    { label: '180° South', angle: 180 },
-                    { label: '270° West', angle: 270 },
-                  ].map((p, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => updateTyre({ radialAngleDeg: p.angle })}
-                      className="py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 text-center transition-colors truncate"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           )}

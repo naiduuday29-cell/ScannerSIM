@@ -148,7 +148,7 @@ export const Header: React.FC = () => {
             title="Import JSON Configuration"
             className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700"
           >
-            <Upload className="w-3.5 h-3.5 text-slate-400" />
+            <Download className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden sm:inline">Import</span>
           </button>
 
@@ -158,7 +158,7 @@ export const Header: React.FC = () => {
             title="Export JSON Configuration"
             className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-all cursor-pointer bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700"
           >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
+            <Upload className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden sm:inline">Export</span>
           </button>
 

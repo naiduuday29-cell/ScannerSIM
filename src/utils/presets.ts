@@ -1,4 +1,5 @@
-import { Scanner, PresetTunnel } from '../types';
+import { Scanner, PresetTunnel, ScannerLibraryPreset } from '../types';
+import { calculateFovFromTwoDistancePoints } from './math3d';
 
 export const INITIAL_SCANNERS: Scanner[] = [
   {
@@ -6,16 +7,26 @@ export const INITIAL_SCANNERS: Scanner[] = [
     name: 'Top Overhead Scanner A',
     isActive: true,
     position: { x: 0.0, y: 1.25, z: 0.0 },
-    rotation: { pitch: -90, roll: 0, yaw: 0 },
+    rotation: { pitch: -90, roll: 90, yaw: 0 },
     optical: {
-      horizontalFov: 58,
-      verticalFov: 44,
-      dofNear: 0.45,
-      dofFar: 1.45,
-      maxRange: 2.2,
-      resolution: '5.0 MP High-Speed',
-      scannerModel: 'Cognex DataMan 470',
-      focalLengthMm: 16
+      horizontalFov: 18.78,
+      verticalFov: 14.14,
+      dofNear: 0.1,
+      dofFar: 2.0,
+      maxRange: 2.5,
+      resolution: 'High-Speed Matrix',
+      scannerModel: 'SR-2000N',
+      focalLengthMm: 16,
+      twoPointCalibration: {
+        enabled: true,
+        d1: 0.1,
+        w1: 0.032,
+        h1: 0.024,
+        d2: 2.0,
+        w2: 0.66,
+        h2: 0.495,
+        syncDof: true
+      }
     },
     color: '#00f0ff'
   },
@@ -26,14 +37,24 @@ export const INITIAL_SCANNERS: Scanner[] = [
     position: { x: 0.2, y: 0.65, z: -0.85 },
     rotation: { pitch: -30, roll: 0, yaw: -90 },
     optical: {
-      horizontalFov: 52,
-      verticalFov: 38,
-      dofNear: 0.35,
-      dofFar: 1.30,
-      maxRange: 1.9,
-      resolution: '3.2 MP Matrix',
-      scannerModel: 'Keyence SR-5000',
-      focalLengthMm: 24
+      horizontalFov: 18.78,
+      verticalFov: 14.14,
+      dofNear: 0.1,
+      dofFar: 2.0,
+      maxRange: 2.5,
+      resolution: 'High-Speed Matrix',
+      scannerModel: 'SR-2000N',
+      focalLengthMm: 16,
+      twoPointCalibration: {
+        enabled: true,
+        d1: 0.1,
+        w1: 0.032,
+        h1: 0.024,
+        d2: 2.0,
+        w2: 0.66,
+        h2: 0.495,
+        syncDof: true
+      }
     },
     color: '#10b981'
   },
@@ -44,14 +65,24 @@ export const INITIAL_SCANNERS: Scanner[] = [
     position: { x: -0.2, y: 0.65, z: 0.85 },
     rotation: { pitch: -30, roll: 0, yaw: 90 },
     optical: {
-      horizontalFov: 52,
-      verticalFov: 38,
-      dofNear: 0.35,
-      dofFar: 1.30,
-      maxRange: 1.9,
-      resolution: '3.2 MP Matrix',
-      scannerModel: 'Keyence SR-5000',
-      focalLengthMm: 24
+      horizontalFov: 18.78,
+      verticalFov: 14.14,
+      dofNear: 0.1,
+      dofFar: 2.0,
+      maxRange: 2.5,
+      resolution: 'High-Speed Matrix',
+      scannerModel: 'SR-2000N',
+      focalLengthMm: 16,
+      twoPointCalibration: {
+        enabled: true,
+        d1: 0.1,
+        w1: 0.032,
+        h1: 0.024,
+        d2: 2.0,
+        w2: 0.66,
+        h2: 0.495,
+        syncDof: true
+      }
     },
     color: '#f59e0b'
   }
@@ -284,4 +315,70 @@ export const PRESET_TUNNELS: PresetTunnel[] = [
       }
     ]
   }
+];
+
+function createKeyencePreset(
+  id: string,
+  name: string,
+  d1Mm: number,
+  w1Mm: number,
+  h1Mm: number,
+  d2Mm: number,
+  w2Mm: number,
+  h2Mm: number
+): ScannerLibraryPreset {
+  const d1 = d1Mm / 1000;
+  const w1 = w1Mm / 1000;
+  const h1 = h1Mm / 1000;
+  const d2 = d2Mm / 1000;
+  const w2 = w2Mm / 1000;
+  const h2 = h2Mm / 1000;
+
+  const { horizontalFovDeg, verticalFovDeg } = calculateFovFromTwoDistancePoints(
+    d1,
+    w1,
+    h1,
+    d2,
+    w2,
+    h2
+  );
+
+  return {
+    id,
+    name,
+    description: `Keyence ${name} (${d1Mm}–${d2Mm} mm DOF)`,
+    createdAt: 1700000000000,
+    optical: {
+      horizontalFov: Number(horizontalFovDeg.toFixed(2)),
+      verticalFov: Number(verticalFovDeg.toFixed(2)),
+      dofNear: d1,
+      dofFar: d2,
+      maxRange: Number((d2 * 1.25).toFixed(2)),
+      resolution: 'High-Speed Matrix',
+      scannerModel: name,
+      focalLengthMm: 16,
+      twoPointCalibration: {
+        enabled: true,
+        d1,
+        w1,
+        h1,
+        d2,
+        w2,
+        h2,
+        syncDof: true
+      }
+    }
+  };
+}
+
+export const DEFAULT_SCANNER_LIBRARY: ScannerLibraryPreset[] = [
+  createKeyencePreset('keyence-sr-5000n', 'SR-5000N', 100, 75, 62, 2000, 1413, 1182),
+  createKeyencePreset('keyence-sr-5000wn', 'SR-5000WN', 200, 161, 85, 3000, 2191, 1155),
+  createKeyencePreset('keyence-sr-5000xn', 'SR-5000XN', 300, 226, 127, 4000, 2856, 1610),
+  createKeyencePreset('keyence-sr-2000n', 'SR-2000N', 100, 32, 24, 2000, 660, 495),
+  createKeyencePreset('keyence-sr-2000wn', 'SR-2000WN', 50, 57, 43, 1000, 881, 661),
+  createKeyencePreset('keyence-sr-x300n', 'SR-X300N', 70, 21, 13, 1000, 357, 223),
+  createKeyencePreset('keyence-sr-x300wn', 'SR-X300WN', 50, 44, 28, 1000, 887, 554),
+  createKeyencePreset('keyence-sr-x100n', 'SR-X100N', 70, 15, 11, 1000, 252, 190),
+  createKeyencePreset('keyence-sr-x100wn', 'SR-X100WN', 50, 31, 23, 1000, 628, 473)
 ];
